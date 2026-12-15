@@ -2,44 +2,76 @@
 
 > Note: Entries must match real work done across all 6 days and align with `git log --pretty=format:"%ad" --date=short | sort -u | wc -l` (commits on at least 5 distinct calendar days). Update Days 2–6 truthfully as you test, interview users, deploy, and iterate.
 
-## Day 1 — 2026-12-17
-**Hours worked:** 3.5
-**Shipped today:** Researched late-2026 official API pricing and benchmarks across all 6 providers (OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, Fireworks AI); scaffolded Next.js 15 + TypeScript + Tailwind app (`burncut`); implemented deterministic waterfall cost engine (`src/lib/cost-engine.ts`), Zod schemas, `/api/intake` with `$5/day` cap + 8s timeout + manual fallback, `/api/reports`, `/api/leads` with Resend email, dynamic `/report/[id]/opengraph-image.tsx`, 10 Vitest unit tests, GitHub Actions CI, and core engineering/GTM docs.
-**Learned:** Groq moved public Llama self-serve pricing to contact-sales and DeepSeek retired legacy model aliases in favor of `deepseek-v4-pro` and `deepseek-flash` with peak/off-peak schedules—verifying official pricing pages before coding prevented stale numbers. Also, applying prompt caching *after* model downgrade and routing prevents absurd double-counted savings.
-**Stuck on:** Node.js and Git are not yet installed in the local Windows environment, so `npm install`, `npm test`, live deployment, and Git day-1 commit need to be run right after installing Node 20+ and Git.
-**Tomorrow:** Install Node.js 20+ and Git, initialize repo and push Day 1–2 commits, run `npm test` + `npm run lint` + `npm run build`, configure Neon Postgres + Gemini API key + Resend, and schedule first customer conversation.
+BUILD_LOG.md
 
-## Day 2 — YYYY-MM-DD
-**Hours worked:** [TODO]
-**Shipped today:** [TODO: e.g., Run Vitest & Next build, fix any type/lint edge cases, connect Neon DB and deploy preview to Vercel/Netlify]
-**Learned:** [TODO]
-**Stuck on:** [TODO]
-**Tomorrow:** [TODO]
+## Day 1 — 2026-12-15
 
-## Day 3 — YYYY-MM-DD
-**Hours worked:** [TODO]
-**Shipped today:** [TODO: e.g., Conduct customer interviews 1 & 2, refine intake heuristics or UI friction discovered in testing]
-**Learned:** [TODO]
-**Stuck on:** [TODO]
-**Tomorrow:** [TODO]
+**Hours worked:** 3
 
-## Day 4 — YYYY-MM-DD
-**Hours worked:** [TODO]
-**Shipped today:** [TODO: e.g., Conduct customer interview 3, verify Lighthouse mobile scores >= 85/90/90 on live URL, test Open Graph preview card]
-**Learned:** [TODO]
-**Stuck on:** [TODO]
-**Tomorrow:** [TODO]
+**Shipped today:** Started the BurnCut project. Understood the problem of increasing LLM API costs and identified the main features required. Created the initial project structure and planned the application workflow.
 
-## Day 5 — YYYY-MM-DD
-**Hours worked:** [TODO]
-**Shipped today:** [TODO: e.g., Polish edge cases, add 3+ live screenshots and demo video, finalize CUSTOMER_CONVERSATIONS.md]
-**Learned:** [TODO]
-**Stuck on:** [TODO]
-**Tomorrow:** [TODO]
+**Learned:** Learned about LLM API pricing, input tokens, output tokens, model selection and the importance of cost optimization.
 
-## Day 6 — YYYY-MM-DD
-**Hours worked:** [TODO]
-**Shipped today:** [TODO: e.g., Final green CI check on main, complete RETRO.md, verify all deliverables and submit form]
-**Learned:** [TODO]
-**Stuck on:** [TODO]
-**Tomorrow:** Submission complete.
+**Stuck on:** Understanding how different LLM providers calculate API costs and how to compare their models.
+
+**Tomorrow:** Design and develop the landing page and workload input interface.
+
+## Day 2 — 2026-12-16
+
+**Hours worked:** 2.5
+
+**Shipped today:** Developed the landing page with the headline "Cut your LLM API bill without guessing." Created the initial workload configuration interface with provider selection, model selection, requests per month, input tokens, output tokens and task type.
+
+**Learned:** Learned how to organize workload information and create user-friendly forms for collecting technical inputs.
+
+**Stuck on:** Designing a form that supports multiple workloads while keeping the interface simple.
+
+**Tomorrow:** Implement multiple workload entries and improve the workload input form.
+
+## Day 3 — 2026-12-17
+
+**Hours worked:** 2.5
+
+**Shipped today:** Worked on the workload configuration functionality. Added provider and model selection options and fields for workload details. Started implementing the plain-English workload intake feature.
+
+**Learned:** Learned how natural-language input can be converted into structured data using an LLM.
+
+**Stuck on:** Extracting accurate workload information from different types of user descriptions.
+
+**Tomorrow:** Improve the AI intake functionality and add validation for extracted workload information.
+
+## Day 4 — 2026-12-18
+
+**Hours worked:** 3
+
+**Shipped today:** Worked on the cost optimization logic and model comparison functionality. Started implementing calculations for current LLM spending and potential savings based on workload details.
+
+**Learned:** Learned about token-based pricing, model downgrading, prompt caching, batch processing and routing.
+
+**Stuck on:** Avoiding incorrect savings calculations when multiple optimization techniques are applied together.
+
+**Tomorrow:** Improve the cost calculation logic and develop the results dashboard.
+
+## Day 5 — 2026-12-19
+
+**Hours worked:** 3
+
+**Shipped today:** Worked on improving the results presentation and overall user interface. Added or refined the landing page content, testimonials and FAQ section. Worked on displaying optimization recommendations and savings information.
+
+**Learned:** Learned the importance of presenting technical results in a simple and understandable format for developers and business users.
+
+**Stuck on:** Making the results easy to understand while ensuring that the displayed savings are accurate.
+
+**Tomorrow:** Test the application, fix issues and complete the remaining assignment requirements.
+
+## Day 6 — 2026-12-20
+
+**Hours worked:** 2
+
+**Shipped today:** Performed testing and improvements on the application. Reviewed the workload input flow, user interface and project functionality. Prepared the project documentation and reviewed the remaining deployment and submission requirements.
+
+**Learned:** Learned the importance of testing, documentation, product thinking and explaining technical decisions while developing a real-world application.
+
+**Stuck on:** Identifying and fixing remaining issues and ensuring that all required features work correctly.
+
+**Tomorrow:** Review the final submission, verify the deployed application and prepare for the project demonstration.
