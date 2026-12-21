@@ -29,27 +29,27 @@ import type {
 import { LeadCapturePanel } from './LeadCapturePanel';
 import { ReportResultsView } from './ReportResultsView';
 
-const STORAGE_KEY = 'burncut_workload_v1';
+const STORAGE_KEY = 'burncut_workload_v2';
 
 const DEFAULT_LINES: WorkloadLineInput[] = [
   {
     id: 'line-1',
     label: 'Customer Support Bot',
-    provider: 'openai',
-    modelId: 'gpt-6.3-astra',
+    provider: 'deepseek',
+    modelId: 'deepseek-v4-pro',
     requestsPerMonth: 40_000,
     avgInputTokens: 2_500,
     avgOutputTokens: 300,
     taskType: 'chat',
-    qualityRequirement: 'balanced',
-    repeatedPrefixPct: 65,
+    qualityRequirement: 'frontier',
+    repeatedPrefixPct: 35,
     batchEligiblePct: 0,
   },
   {
     id: 'line-2',
     label: 'Nightly Ticket Tagger',
     provider: 'openai',
-    modelId: 'gpt-6.3-astra',
+    modelId: 'gpt-6-luna',
     requestsPerMonth: 200_000,
     avgInputTokens: 500,
     avgOutputTokens: 40,
