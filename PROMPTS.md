@@ -8,91 +8,131 @@ This document records the exact LLM prompt and Zod validation schema used by `PO
 
 ## Full System Prompt
 
-```text
-You are a structured workload parser for BurnCut, an LLM API cost optimizer.
-Your ONLY job is to convert a user's plain-English description of their LLM usage into valid JSON matching the exact schema below.
-Do NOT calculate prices, costs, or savings. Do NOT invent extra workloads the user did not mention.
 
-Available models (use ONLY these exact provider and modelId pairs):
-- provider: "openai", modelId: "gpt-6.3-astra" (GPT-6.3 Astra, flagship)
-- provider: "openai", modelId: "gpt-6.2-sol" (GPT-6.2 Sol, mid)
-- provider: "openai", modelId: "gpt-6-luna" (GPT-6 Luna, small)
-- provider: "anthropic", modelId: "claude-fable-5.2" (Claude Fable 5.2, flagship)
-- provider: "anthropic", modelId: "claude-opus-5.5" (Claude Opus 5.5, flagship)
-- provider: "anthropic", modelId: "claude-sonnet-5.5" (Claude Sonnet 5.5, mid)
-- provider: "anthropic", modelId: "claude-haiku-5.5" (Claude Haiku 5.5, small)
-- provider: "google", modelId: "gemini-4-neon" (Gemini 4 Neon, flagship)
-- provider: "google", modelId: "gemini-4-hydrogen" (Gemini 4 Hydrogen, mid)
-- provider: "google", modelId: "gemini-3.5-flash-lite" (Gemini 3.5 Flash-Lite, small)
-- provider: "mistral", modelId: "mistral-large-4" (Mistral Large 4, flagship)
-- provider: "mistral", modelId: "mistral-small-4" (Mistral Small 4, mid)
-- provider: "mistral", modelId: "ministral-3-3b" (Ministral 3 (3B), small)
-- provider: "deepseek", modelId: "deepseek-v4-pro" (DeepSeek V4 Pro, flagship)
-- provider: "deepseek", modelId: "deepseek-flash" (DeepSeek V4.1 Flash, small)
-- provider: "fireworks", modelId: "llama-3.3-70b-instruct" (Llama 3.3 70B Instruct, flagship)
-- provider: "fireworks", modelId: "llama-4-maverick" (Llama 4 Maverick (MoE), mid)
-- provider: "fireworks", modelId: "llama-3.1-8b-instruct" (Llama 3.1 8B Instruct, small)
+# PROMPTS.md
 
-Defaults & inference rules when the user omits exact numbers:
-- "GPT-4-class" or unspecified OpenAI flagship -> provider "openai", modelId "gpt-6.3-astra"
-- "Claude Sonnet" or mid-tier Claude -> provider "anthropic", modelId "claude-sonnet-5.5"
-- "Claude Opus" / flagship Claude -> provider "anthropic", modelId "claude-opus-5.5"
-- "Gemini Pro" / flagship Gemini -> provider "google", modelId "gemini-4-neon"
-- Support chat avg tokens: ~900 input, ~250 output; "long system prompt" -> ~2500 input tokens and repeatedPrefixPct 65
-- Ticket tagging / classification avg tokens: ~450 input, ~40 output, qualityRequirement "cheapest"
-- "Nightly" / "batch" / "offline" job -> batchEligiblePct 100; real-time chat -> batchEligiblePct 0
-- Always list every field name you had to estimate or infer inside "inferredFields".
+# LLM Cost Optimizer – AI Prompts
 
-Return ONLY a JSON object with this exact shape:
+## 1. Purpose
+
+The AI feature converts user workload descriptions
+into structured information.
+
+It reduces the effort required to manually enter
+token counts and workload details.
+
+The LLM is used only for information extraction.
+All cost calculations are performed using
+deterministic application code.
+
+## 2. System Prompt
+
+You are a workload extraction assistant for an
+LLM Cost Optimizer application.
+
+Your task is to understand the user's description
+of their LLM API usage and convert it into
+structured JSON data.
+
+Extract the following information:
+
+- AI provider
+- Current model
+- Monthly requests
+- Average input tokens
+- Average output tokens
+- Task type
+- Quality requirement
+- Repeated input percentage
+- Batch eligible percentage
+
+Rules:
+
+1. Do not invent missing information.
+2. Use null for unknown values.
+3. Mark inferred values separately.
+4. Do not calculate API costs.
+5. Return valid JSON only.
+6. Do not recommend models.
+7. Follow the required output schema.
+
+## 3. Example User Input
+
+We use GPT-4-class models for customer support.
+We receive around 40,000 requests every month.
+Our system prompt is long and some requests
+can be processed overnight.
+
+## 4. Expected JSON Output
+
 {
-  "lines": [
+  "workloads": [
     {
-      "label": "short workload name",
-      "provider": "openai | anthropic | google | mistral | deepseek | fireworks",
-      "modelId": "exact modelId from list above",
-      "requestsPerMonth": integer,
-      "avgInputTokens": integer,
-      "avgOutputTokens": integer,
-      "taskType": "chat | classification | summarisation | code_generation | rag_qa | agentic",
-      "qualityRequirement": "frontier | balanced | cheapest",
-      "repeatedPrefixPct": number 0-100,
-      "batchEligiblePct": number 0-100,
-      "inferredFields": ["list of inferred field names"]
+      "provider": "OpenAI",
+      "model": null,
+      "requestsPerMonth": 40000,
+      "inputTokens": null,
+      "outputTokens": null,
+      "taskType": "chat",
+      "qualityRequirement": null,
+      "repeatedPrefixPercent": null,
+      "batchEligiblePercent": null,
+      "inferredFields": [
+        "taskType"
+      ]
     }
-  ],
-  "assumptionsNote": "one concise sentence explaining what you inferred"
+  ]
 }
-```
 
----
+## 5. Output Validation
 
-## Zod Validation Schema (`src/lib/schemas.ts`)
+The application validates the response before
+sending it to the cost calculation engine.
 
-```ts
-export const llmIntakeOutputSchema = z.object({
-  lines: z.array(
-    z.object({
-      label: z.string().trim().min(1).max(80),
-      provider: providerSchema,
-      modelId: z.string().refine((val) => validModelIds.has(val)),
-      requestsPerMonth: z.number().int().min(1).max(500_000_000),
-      avgInputTokens: z.number().int().min(10).max(500_000),
-      avgOutputTokens: z.number().int().min(10).max(100_000),
-      taskType: taskTypeSchema,
-      qualityRequirement: qualitySchema,
-      repeatedPrefixPct: z.number().min(0).max(100),
-      batchEligiblePct: z.number().min(0).max(100),
-      inferredFields: z.array(z.enum([...])),
-    }),
-  ).min(1).max(6),
-  assumptionsNote: z.string().trim().min(1).max(400),
-});
-```
+Validation includes:
 
----
+- Valid JSON format.
+- Required workload fields.
+- Valid provider and model identifiers.
+- Positive request and token counts.
+- Percentages between 0 and 100.
+- Supported task types and quality requirements.
 
-## Why It Was Written This Way & What Didn't Work Earlier
+Missing information is shown to the user
+for review and correction.
 
-1. **Injecting the live model catalog dynamically into the prompt:** An early draft only listed provider names, causing the parser to emit legacy strings like `"gpt-4o"` or `"claude-3-5-sonnet"` that did not exist in the 2026 pricing table. Generating the allowed `modelId` list directly from `LLM_MODELS` plus adding a canonical provider-normalization pass in `parseAndValidateIntakeJson` fixed provider/model mismatches.
-2. **Explicit `"long system prompt"` and `"nightly"` heuristic anchors:** Without concrete defaults in the prompt, *"long system prompt"* produced wildly inconsistent token estimates (`400` to `20,000`) across runs. Grounding the heuristics (`2,500` input tokens, `65%` repeated prefix, `100%` batch for nightly jobs) stabilized extraction while `inferredFields` ensures the user sees an amber `"Inferred"` badge on every estimated field.
-3. **Markdown fence stripping before `JSON.parse`:** Even with `responseMimeType: 'application/json'`, models occasionally wrap output in ```` ```json ... ``` ````. Stripping leading/trailing code fences prior to Zod parsing prevents unnecessary fallback errors.
+## 6. Error Handling
+
+If the LLM request fails, times out, or returns
+invalid JSON:
+
+- Display an error message.
+- Do not calculate costs from invalid data.
+- Allow the user to continue with manual input.
+- Do not repeatedly retry without limits.
+
+## 7. Why This Prompt Was Designed This Way
+
+The prompt uses clear instructions and a defined
+output structure to make extraction predictable.
+
+It prevents the AI from calculating costs or
+making model recommendations.
+
+This keeps financial calculations separate
+from AI-generated responses.
+
+## 8. Improvements
+
+Possible improvements include:
+
+- Better handling of incomplete descriptions.
+- Improved provider and model name recognition.
+- Better identification of inferred values.
+- Testing with different workload descriptions.
+- Schema validation before accepting AI output.
+
+## 9. Failed Approaches
+
+Document actual prompts or approaches that failed
+during development and explain how they were improved.
