@@ -2,18 +2,22 @@
 
 **BurnCut** is a free, zero-login LLM API cost audit tool built for engineering leads and founders whose monthly AI bill is climbing on unoptimized frontier models. Describe your workload in plain English (or configure it manually) to get an instant, non-double-counted breakdown across model downgrades, easy-turn routing, prompt caching, 24-hour batch pricing, and Meterline committed capacity—complete with a shareable public URL and dynamic Open Graph card.
 
-- **Live Deployed URL:** `[TODO: Add live Vercel / Netlify URL after deployment]`
-- **Demo Video:** `[TODO: Add Loom / YouTube unlisted walkthrough link]`
+- **Live Deployed URL:** https://meterline-llm-cost-optimizer-5vod.netlify.app
+- **Demo Video:** https://www.loom.com/share/c2b84195ea7349948cee7f32f616f6e4
 
 ---
 
 ## Screenshots
 
-> `[TODO: Capture 3+ screenshots from the live deployed URL before final submission]`
 
-1. `docs/screenshots/01-intake-and-builder.png` — Plain-English intake with "Inferred" review badges and multi-line builder
-2. `docs/screenshots/02-results-and-levers.png` — Headline savings KPIs, lever waterfall chart, and top-3 model comparison
-3. `docs/screenshots/03-shareable-og-report.png` — Public `/report/[id]` view and generated Open Graph social card
+
+1. `docs/screenshots/01-intake-and-builder.png` —<img width="1905" height="906" alt="image" src="https://github.com/user-attachments/assets/6232ba26-dee4-4336-bc79-ecded61523c4" />
+
+2. `docs/screenshots/02-results-and-levers.png` — <img width="1902" height="915" alt="Screenshot 2026-12-21 142804" src="https://github.com/user-attachments/assets/680ae628-c207-48bf-b417-0eccae05a412" />
+
+
+3. `docs/screenshots/03-shareable-og-report.png` — <img width="1867" height="902" alt="Screenshot 2026-12-21 142841" src="https://github.com/user-attachments/assets/61b348c1-3bb9-4018-a632-2e5933cc072b" />
+
 
 ---
 
